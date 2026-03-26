@@ -1,4 +1,4 @@
-import Logo from "./Logo";
+import Logo from "./logo";
 import Search from "./search";
 import IconButton from "./icon-button";
 import { NavLink, useNavigate } from "react-router-dom";

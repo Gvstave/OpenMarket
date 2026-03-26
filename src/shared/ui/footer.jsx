@@ -1,6 +1,6 @@
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
 import { YEAR } from "../../utils/date";
-import Logo from "./Logo";
+import Logo from "./logo";
 
 import FOOTER_CONTENTS from "../../utils/footer_contents";
 

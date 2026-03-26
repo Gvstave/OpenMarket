@@ -1,8 +1,8 @@
-import loginBackground from "../assets/images/login_background.png";
-import Button from "../shared/ui/button";
-import googleIcon from '../assets/icons/googleIcon.svg'
+import loginBackground from "../../assets/images/login_background.png";
+import Button from "../../shared/ui/button";
+import googleIcon from '../../assets/icons/googleIcon.svg';
 import { Link } from "react-router-dom";
-import Input from "../shared/ui/input";
+import Input from "../ui/input";
 
 export default function LoginContents() {
     return (
@@ -75,10 +75,8 @@ export default function LoginContents() {
                         <Link className="font-medium text-primary hover:text-blue-700 transition-colors" to={"/sign-up"}> Sign up for free</Link>
                     </p>
                     <div className="flex justify-center gap-6 mt-8">
-                        <a className="text-xs text-slate-400 hover:text-slate-600" href="#">Privacy
-                            Policy</a>
-                        <a className="text-xs text-slate-400 hover:text-slate-600" href="#">Terms of
-                            Service</a>
+                        <Link className="text-xs text-slate-400 hover:text-slate-600" to={"/privacy-policy"}>Privacy Policy</Link>
+                        <Link className="text-xs text-slate-400 hover:text-slate-600" to={"/terms-of-service"}>Terms of Service</Link>
                     </div>
                 </div>
             </div>

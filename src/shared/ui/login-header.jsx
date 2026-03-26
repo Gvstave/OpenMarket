@@ -1,4 +1,4 @@
-import Logo from "./Logo";
+import Logo from "./logo";
 import { Link } from "react-router-dom";
 
 const LoginHeader = () => {
