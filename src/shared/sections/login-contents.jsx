@@ -1,8 +1,5 @@
 import loginBackground from "../../assets/images/login_background.png";
-import Button from "../../shared/ui/button";
-import googleIcon from '../../assets/icons/googleIcon.svg';
-import { Link } from "react-router-dom";
-import Input from "../ui/input";
+import { SignIn } from "@clerk/react";
 
 export default function LoginContents() {
     return (
@@ -37,47 +34,13 @@ export default function LoginContents() {
                 </div>
             </div>
             <div className="flex-1 flex items-center justify-center p-6 sm:p-12 lg:p-24 bg-white">
-                <div className="w-full max-w-110 flex flex-col gap-8">
-                    <div className="text-center lg:text-left">
-                        <h1 className="text-3xl font-bold tracking-tight text-primary mb-2">Welcome back!</h1>
-                        <p className="text-slate-500 text-base">Please enter your details to sign in.</p>
-                    </div>
-                    <form className="flex flex-col gap-5">
-                        <Input label="Email" placeholder="Enter your email" type="email" />
-                        <Input label="Password" placeholder="**************" type="text" isVisible={true} />
-                        <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 cursor-pointer group">
-                                <input className="rounded border-gray-300 text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer" type="checkbox" />
-                                <span className="text-sm font-medium text-slate-600 group-hover:text-primary transition-colors">Remember for 30 days</span>
-                            </label>
-                            <a className="text-sm font-medium text-primary hover:text-blue-700 transition-colors" href="#">Forgot password?</a>
-                        </div>
-                        <Button
-                            className="w-full bg-primary hover:bg-blue-600 text-white font-semibold h-12 rounded-lg shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2 mt-2"
-                            type="submit">
-                            Log In
-                        </Button>
-                        <div className="relative flex py-2 items-center">
-                            <div className="grow border-t border-[#e7edf3]"></div>
-                            <span
-                                className="shrink-0 mx-4 text-slate-400 text-xs font-medium uppercase tracking-wider">OR</span>
-                            <div className="grow border-t border-[#e7edf3]"></div>
-                        </div>
-                        <Button className="w-full bg-white border border-border hover:bg-slate-50 font-medium flex items-center justify-center gap-3">
-                            <img src={googleIcon} alt="Google Icon" className="w-5 h-5" />
-                            <span className="text-primary">
-                                Log in with Google
-                            </span>
-                        </Button>
-                    </form>
-                    <p className="text-center text-sm text-slate-500 mt-2">
-                        Don't have an account?
-                        <Link className="font-medium text-primary hover:text-blue-700 transition-colors" to={"/sign-up"}> Sign up for free</Link>
-                    </p>
-                    <div className="flex justify-center gap-6 mt-8">
-                        <Link className="text-xs text-slate-400 hover:text-slate-600" to={"/privacy-policy"}>Privacy Policy</Link>
-                        <Link className="text-xs text-slate-400 hover:text-slate-600" to={"/terms-of-service"}>Terms of Service</Link>
-                    </div>
+                <div className="w-full max-w-110">
+                    <SignIn
+                        routing="path"
+                        path="/login"
+                        signUpUrl="/sign-up"
+                        forceRedirectUrl="/"
+                    />
                 </div>
             </div>
         </div>

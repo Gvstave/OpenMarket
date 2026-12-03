@@ -1,5 +1,5 @@
-import Button from "../ui/button"
 import Ping from "../ui/ping-ui";
+import { Link } from "react-router-dom";
 
 const HeroSection = () => {
     return (
@@ -24,12 +24,12 @@ const HeroSection = () => {
                     Experience the next generation of premium tech and accessories. Curated by experts, delivered with care.
                 </p>
                 <div className="flex max-sm:flex-wrap gap-5">
-                    <Button>
+                    <Link to="/deals" className="inline-flex items-center justify-center rounded-lg bg-primary-background px-10 py-4 text-base font-bold tracking-[0.015em] text-white transition-colors hover:bg-primary-background/90">
                         Shop Now
-                    </Button>
-                    <Button variant="transparent" className="text-white">
+                    </Link>
+                    <Link to="/about-us" className="inline-flex min-h-14 items-center justify-center rounded-lg bg-white/10 px-10 text-base font-bold tracking-[0.015em] text-white backdrop-blur-md transition-colors hover:bg-white/20">
                         Learn More
-                    </Button>
+                    </Link>
                 </div>
             </div>
         </section>

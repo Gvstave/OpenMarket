@@ -11,7 +11,7 @@ export default function SetSellerProfile() {
     const navigate = useNavigate();
     const [deliveryRegion, setDeliveryRegion] = useState("local");
     const [targetAudience, setTargetAudience] = useState("retail");
-    const [_, setImageFile] = useState(null);
+    const [, setImageFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null)
     const fileInputRef = useRef(null);
 
@@ -29,7 +29,7 @@ export default function SetSellerProfile() {
 
     const handleSubmit = (event) => {
         event.preventDefault()
-        navigate('/home')
+        navigate('/')
     }
     return (
         <div className="bg-background-light text-primary min-h-screen font-display">
@@ -120,7 +120,7 @@ export default function SetSellerProfile() {
                         </div>
                         <div className="flex justify-center">
                             <div className="flex flex-col sm:flex-row flex-1 gap-4 px-4 py-3 max-w-150 justify-center items-center">
-                                <Button variant="secondary">
+                                <Button variant="secondary" onClick={() => navigate("/")}>
                                     <span className="truncate">Skip for now</span>
                                 </Button>
                                 <Button variant="primary" type="submit">

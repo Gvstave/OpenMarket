@@ -1,4 +1,3 @@
-import Button from "../shared/ui/button";
 import SectionBadge from "../shared/ui/section-badge";
 import SectionHeader from "../features/marketing/section-header";
 import TeamMemberCard from "../features/marketing/team-member-card";
@@ -11,8 +10,10 @@ import { journeyMilestones } from "../utils/journey_milestones";
 import { stats } from "../utils/stats";
 import { sectionHeaders } from "../utils/section_headers";
 import CallToActionSection from "../shared/ui/call-to-action-section";
+import { useNavigate } from "react-router-dom";
 
 export default function AboutUs() {
+    const navigate = useNavigate();
     return (
         <div className="bg-background-light">
             <section className="relative pt-20 pb-32 overflow-hidden bg-grid-pattern">
@@ -145,12 +146,12 @@ export default function AboutUs() {
                 primaryAction={{
                     label: "Become a Seller",
                     variant: "secondary",
-                    onClick: () => console.log("Seller signup"),
+                    onClick: () => navigate("/sell"),
                 }}
                 secondaryAction={{
                     label: "Browse Marketplace",
                     variant: "transparent",
-                    onClick: () => console.log("Browse marketplace"),
+                    onClick: () => navigate("/community"),
                 }}
             />
         </div>

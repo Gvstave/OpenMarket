@@ -1,4 +1,6 @@
 import Button from "./Button"
+import { useCart } from "../use-cart";
+import toast from "react-hot-toast";
 
 const QuantityLeft = ({quantity}) => {
     return (
@@ -12,6 +14,8 @@ const QuantityLeft = ({quantity}) => {
 }
 
 const FlashDealsCard = ({ title, image, tag, rating, price, oldPrice, category, instock }) => {
+    const { addItem } = useCart();
+
     return (
         <div key={title} className="group flex flex-col">
             <div className="relative aspect-4/5 overflow-hidden rounded-lg bg-background-light">
@@ -23,8 +27,15 @@ const FlashDealsCard = ({ title, image, tag, rating, price, oldPrice, category, 
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     src={image}
                 />
-                <div className="text-white absolute inset-x-4 bottom-4 translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                    <Button variant="accent">
+                <div className="text-white absolute inset-x-4 bottom-4 translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                    <Button
+                        variant="accent"
+                        onClick={() => {
+                            const numericPrice = Number(String(price).replace(/[^0-9.]/g, ""));
+                            addItem({ id: title, name: title, price: numericPrice, image });
+                            toast.success(`${title} added to cart`);
+                        }}
+                    >
                         <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
                         Add to Cart
                     </Button>

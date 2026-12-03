@@ -3,8 +3,16 @@ import Button from "../shared/ui/button";
 import ProductTileCard from "../shared/ui/product-tile-card";
 import { productsList } from "../utils/products_list";
 import SELLER_PROFILES from "../utils/seller_profiles";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 export default function SellerProfile() {
+    const navigate = useNavigate();
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [selectedCategory, setSelectedCategory] = useState("All Products");
+    const [sortOrder, setSortOrder] = useState("popularity");
+    const [listView, setListView] = useState(false);
     const { sellerId } = useParams();
     const normalizedId = Number(sellerId);
     const normalizeSlug = (value) => value?.toString().trim().toLowerCase().replace(/\s+/g, "-");
@@ -35,6 +43,14 @@ export default function SellerProfile() {
     const sellerRating = seller.rating ? seller.rating.toFixed(1) : "4.8";
     const reviewCount = seller.reviewCount || "0";
     const logoImage = seller.logoImage;
+    const visibleProducts = productList
+        .filter((product) => selectedCategory === "All Products" || product.category === selectedCategory)
+        .sort((left, right) => {
+            if (sortOrder === "price-low") return left.price - right.price;
+            if (sortOrder === "price-high") return right.price - left.price;
+            if (sortOrder === "newest") return right.id - left.id;
+            return right.rating - left.rating;
+        });
     return (
         <div className="font-display text-slate-900 min-h-screen">
             <main className="max-w-7xl mx-auto px-4 py-6">
@@ -50,9 +66,9 @@ export default function SellerProfile() {
                         <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
                             <div>
                                 <div className="flex items-center gap-2 mb-1">
-                                    <h1 className="text-3xl font-bold text-primary-background drop-shadow-md">{seller.name}</h1>
+                                    <h1 className="text-3xl font-bold text-primary">{seller.name}</h1>
                                 </div>
-                                <div className="flex items-center gap-4 text-primary-background text-sm">
+                                <div className="flex items-center gap-4 text-secondary text-sm">
                                     <div className="flex items-center gap-1">
                                         <span className="material-symbols-outlined text-sm">location_on</span>
                                         <span>{seller.location}</span>
@@ -65,11 +81,14 @@ export default function SellerProfile() {
                                 </div>
                             </div>
                             <div className="flex gap-3">
-                                <Button>
+                                <Button onClick={() => {
+                                    setIsFollowing((current) => !current);
+                                    toast.success(isFollowing ? `Unfollowed ${seller.name}` : `Following ${seller.name}`);
+                                }}>
                                     <span className="material-symbols-outlined text-sm pr-2">person_add</span>
-                                    <span>Follow</span>
+                                    <span>{isFollowing ? "Following" : "Follow"}</span>
                                 </Button>
-                                <Button variant="secondary">
+                                <Button variant="secondary" onClick={() => navigate("/contact-us")}>
                                     <span className="material-symbols-outlined text-sm pr-2">chat_bubble_outline</span>
                                     Contact
                                 </Button>
@@ -110,18 +129,16 @@ export default function SellerProfile() {
                             <h3 className="font-semibold mb-4">Store Categories</h3>
                             <nav className="space-y-1">
                                 {categoryList.map((category, index) => (
-                                    <a
+                                    <button
                                         key={`${category.name}-${index}`}
-                                        className={
-                                            index === 0
-                                                ? "flex items-center justify-between group py-2 px-3 rounded-lg bg-primary-background/10 text-primary-background font-medium"
-                                                : "flex items-center justify-between group py-2 px-3 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors"
-                                        }
-                                        href="#"
+                                        type="button"
+                                        aria-pressed={selectedCategory === category.name}
+                                        onClick={() => setSelectedCategory(category.name)}
+                                        className={`flex w-full items-center justify-between group py-2 px-3 rounded-lg transition-colors ${selectedCategory === category.name ? "bg-primary-background/10 text-primary-background font-medium" : "text-slate-600 hover:bg-slate-50"}`}
                                     >
                                         <span>{category.name}</span>
                                         <span className="text-xs opacity-60">({category.count})</span>
-                                    </a>
+                                    </button>
                                 ))}
                             </nav>
                         </div>
@@ -131,9 +148,7 @@ export default function SellerProfile() {
                                 {seller.about}
                             </p>
                             <div className="mt-4 pt-4 border-t border-slate-100 flex gap-4">
-                                <a className="text-slate-400 hover:text-primary-background transition-colors" href="#"><span className="material-symbols-outlined">language</span></a>
-                                <a className="text-slate-400 hover:text-primary-background transition-colors" href="#"><span className="material-symbols-outlined">facebook</span></a>
-                                <a className="text-slate-400 hover:text-primary-background transition-colors" href="#"><span className="material-symbols-outlined">alternate_email</span></a>
+                                <button type="button" className="text-slate-400 hover:text-primary-background transition-colors" aria-label="Contact seller" onClick={() => navigate("/contact-us")}><span className="material-symbols-outlined">mail</span></button>
                             </div>
                         </div>
                     </aside>
@@ -141,20 +156,22 @@ export default function SellerProfile() {
                         <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
                             <h2 className="text-xl font-bold">Recommended for You</h2>
                             <div className="flex items-center gap-4 w-full sm:w-auto">
-                                <select className="text-sm border-slate-200 rounded-lg focus:ring-primary-background focus:border-primary-background">
-                                    <option>Popularity</option>
-                                    <option>Newest Arrivals</option>
-                                    <option>Price: Low to High</option>
-                                    <option>Price: High to Low</option>
+                                <select aria-label="Sort products" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} className="text-sm border-slate-200 rounded-lg focus:ring-primary-background focus:border-primary-background">
+                                    <option value="popularity">Popularity</option>
+                                    <option value="newest">Newest Arrivals</option>
+                                    <option value="price-low">Price: Low to High</option>
+                                    <option value="price-high">Price: High to Low</option>
                                 </select>
                                 <div className="flex bg-white border border-slate-200 rounded-lg overflow-hidden">
-                                    <button className="p-2 bg-slate-100"><span className="material-symbols-outlined text-xl">grid_view</span></button>
-                                    <button className="p-2 text-slate-400 hover:text-primary-background"><span className="material-symbols-outlined text-xl">view_list</span></button>
+                                    <button type="button" aria-label="Grid view" aria-pressed={!listView} onClick={() => setListView(false)} className={`p-2 ${!listView ? "bg-slate-100 text-primary" : "text-slate-400 hover:text-primary-background"}`}><span className="material-symbols-outlined text-xl">grid_view</span></button>
+                                    <button type="button" aria-label="List view" aria-pressed={listView} onClick={() => setListView(true)} className={`p-2 ${listView ? "bg-slate-100 text-primary" : "text-slate-400 hover:text-primary-background"}`}><span className="material-symbols-outlined text-xl">view_list</span></button>
                                 </div>
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-                            {productList.map((product) => (
+                        <div className={`grid grid-cols-1 gap-6 ${listView ? "" : "sm:grid-cols-2 xl:grid-cols-4"}`}>
+                            {visibleProducts.length === 0 ? (
+                                <p className="text-secondary">No products in this category yet.</p>
+                            ) : visibleProducts.map((product) => (
                                 <ProductTileCard key={product.id} {...product} image={product.images} />
                             ))}
                         </div>

@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "react-router-dom"
 import Button from "./button"
 import Badge from "./badge"
+import toast from "react-hot-toast";
+import { useCart } from "../use-cart";
 
 const QuantityLeft = ({ quantity }) => {
     return (
@@ -29,6 +31,7 @@ const ProductCard = ({
     soldBy
 }) => {
     const navigate = useNavigate();
+    const { addItem } = useCart();
     const sellerSlug = soldBy?.toString().trim().toLowerCase().replace(/\s+/g, "-") ?? "seller";
     // Normalize props - support both naming conventions
     const displayTitle = name || title
@@ -56,6 +59,7 @@ const ProductCard = ({
 
     const normalizedTitle = displayTitle?.toString().trim().toLowerCase().replace(/\s+/g, "-");
     const productLink = `/product/${normalizedTitle}`;
+    const cartProductId = id ?? displayTitle;
 
 
     // const productLink = `/product/${productSlug}`
@@ -65,25 +69,28 @@ const ProductCard = ({
             key={id || displayTitle}
             className="group flex flex-col"
         >
-            <Link
-                to={productLink}
-                className="relative aspect-4/5 overflow-hidden rounded-lg bg-background-light focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background-light"
-                aria-label={`View details for ${displayTitle}`}
-            >
-                {hasBadge && (
-                    <Badge>{badgeContent}</Badge>
-                )}
-                <img
-                    alt={displayTitle}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    src={image}
-                />
-                <div className="text-white absolute inset-x-4 bottom-4 translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="relative aspect-4/5 overflow-hidden rounded-lg bg-background-light">
+                <Link
+                    to={productLink}
+                    className="absolute inset-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background-light"
+                    aria-label={`View details for ${displayTitle}`}
+                >
+                    {hasBadge && <Badge>{badgeContent}</Badge>}
+                    <img
+                        alt={displayTitle}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        src={image}
+                    />
+                </Link>
+                <div className="text-white absolute inset-x-4 bottom-4 translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
                     <Button
                         variant="accent"
-                        onClick={(event) => {
-                            event.stopPropagation()
-                            event.preventDefault()
+                        onClick={() => {
+                            const numericPrice = typeof price === "number"
+                                ? price
+                                : Number(String(price ?? "").replace(/[^0-9.]/g, ""));
+                            addItem({ id: cartProductId, name: displayTitle, price: numericPrice, image, soldBy });
+                            toast.success(`${displayTitle} added to cart`);
                         }}
                         className="w-full"
                     >
@@ -91,7 +98,7 @@ const ProductCard = ({
                         Add to Cart
                     </Button>
                 </div>
-            </Link>
+            </div>
             <Link
                 to={productLink}
                 className="mt-4 block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background-light"

@@ -1,4 +1,6 @@
-const MakerCard = ({ name, feedback, avatar, products = [] }) => {
+import { Link } from "react-router-dom";
+
+const MakerCard = ({ id, name, feedback, avatar, products = [] }) => {
     const productImages = products.slice(0, 3)
 
     return (
@@ -14,8 +16,12 @@ const MakerCard = ({ name, feedback, avatar, products = [] }) => {
                     <h3 className="font-bold text-primary truncate">{name}</h3>
                     <p className="text-xs text-secondary">{feedback}</p>
                 </div>
-                <button
-                    className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200">Visit</button>
+                <Link
+                    to={`/seller-profile/${id ?? encodeURIComponent(name)}`}
+                    className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                >
+                    Visit
+                </Link>
             </div>
             <div className="grid grid-cols-3 gap-2">
                 {productImages.map((image) => (

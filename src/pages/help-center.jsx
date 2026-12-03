@@ -4,8 +4,10 @@ import HelpCategoryCard from "../shared/ui/help-category-card";
 import FAQAccordion from "../shared/ui/faq-accordion";
 import { helpCategories } from "../utils/help_categories";
 import { FAQITEMS } from "../utils/faq_items";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function HelpCenter() {
+    const navigate = useNavigate();
     return (
         <div className="text-primary min-h-screen">
             <main>
@@ -18,9 +20,9 @@ export default function HelpCenter() {
                             </div>
                             <div className="mt-4 flex flex-wrap justify-center gap-3 text-sm text-secondary">
                                 <span>Popular:</span>
-                                <a className="text-primary-background hover:underline underline-offset-4" href="#">Track order</a>
-                                <a className="text-primary-background hover:underline underline-offset-4" href="#">Return policy</a>
-                                <a className="text-primary-background hover:underline underline-offset-4" href="#">Change address</a>
+                                <Link className="text-primary-background hover:underline underline-offset-4" to="/help-center#faqs">Track order</Link>
+                                <Link className="text-primary-background hover:underline underline-offset-4" to="/help-center#faqs">Return policy</Link>
+                                <Link className="text-primary-background hover:underline underline-offset-4" to="/contact-us">Change address</Link>
                             </div>
                         </div>
                     </div>
@@ -37,7 +39,7 @@ export default function HelpCenter() {
                         ))}
                     </div>
                 </section>
-                <section className="pb-20 py-20 container mx-auto px-6 max-w-6xl">
+                <section id="faqs" className="pb-20 py-20 container mx-auto px-6 max-w-6xl">
                     <h2 className="text-3xl font-bold mb-8 px-2">Top FAQs</h2>
                     <div className="bg-white rounded-xl border border-border p-6 shadow-sm">
                         <FAQAccordion items={FAQITEMS} />
@@ -49,12 +51,14 @@ export default function HelpCenter() {
                     primaryAction={{
                         label: "Live Chat",
                         variant: "secondary",
-                        icon: "chat"
+                        icon: "chat",
+                        onClick: () => navigate("/contact-us")
                     }}
                     secondaryAction={{
                         label: "Email Support",
                         variant: "transparent",
-                        icon: "mail"
+                        icon: "mail",
+                        onClick: () => navigate("/contact-us")
                     }}
                     />
             </main>

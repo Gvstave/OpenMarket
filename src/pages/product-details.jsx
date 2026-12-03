@@ -4,6 +4,11 @@ import products from "../utils/products_list";
 import PrimaryButton from "../shared/ui/primary-button";
 import RelatedProducts from "../shared/sections/related-products";
 import IconButton from "../shared/ui/icon-button";
+import { useCart } from "../shared/use-cart";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 
 const formatCurrency = (value) => {
     if (value === null || value === undefined || Number.isNaN(value)) {
@@ -37,16 +42,27 @@ const renderStars = (value) => {
 
 export default function ProductDetails() {
     const { slug } = useParams();
+    const navigate = useNavigate();
+    const { addItem } = useCart();
+    const [selectedImage, setSelectedImage] = useState(0);
+    const [quantity, setQuantity] = useState(1);
+    const [isFavorite, setIsFavorite] = useState(false);
     const product = products.find(
-        p => p.name.toLowerCase().replace(/\s+/g, "-") === slug
+        p => p.slug === slug || p.name.toLowerCase().replace(/\s+/g, "-") === slug
     );
+    if (!product) {
+        return (
+            <div className="min-h-screen flex items-center justify-center px-4">
+                <p className="text-lg font-semibold text-primary">Product not found</p>
+            </div>
+        );
+    }
     const {
         name,
         category,
         price,
         originalPrice,
         rating,
-        images,
         badge,
         description,
         soldBy,
@@ -56,8 +72,8 @@ export default function ProductDetails() {
     } = product;
 
     // const productImages = Array.isArray(images) && images.length ? images
-    const productImages = product.images
-    console.log(productImages);
+    const productImages = product.images ?? [];
+    const selectedImageUrl = productImages[selectedImage] ?? productImages[0];
     const starIcons = renderStars(rating);
     const reviewCount = reviewsSummary?.count ?? 0;
     const reviewAverage = reviewsSummary?.average ?? rating ?? 0;
@@ -66,28 +82,37 @@ export default function ProductDetails() {
     const specsEntries = specifications ? Object.entries(specifications) : [];
     const highlights = Array.isArray(features) && features.length ? features.slice(0, 3) : [];
 
-    if (!product) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <p className="text-lg font-semibold">Product not found</p>
-            </div>
-        );
-    }
     return (
         <div className=" text-primary font-display antialiased min-h-screen flex flex-col">
             <main className="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-8 py-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-16">
                     <div className="lg:col-span-7 flex flex-col gap-4">
                         <div className="w-full aspect-4/3 bg-white rounded-xl overflow-hidden border border-border shadow-sm relative group">
-                            <div className="w-full h-full bg-center bg-contain bg-no-repeat transition-transform duration-500 hover:scale-105 cursor-zoom-in" data-alt={name} style={{ backgroundImage: `url('${productImages[0]}')`, backgroundSize: 'cover' }}>
+                            <div className="w-full h-full bg-center bg-contain bg-no-repeat transition-transform duration-500 hover:scale-105 cursor-zoom-in" data-alt={name} style={{ backgroundImage: `url('${selectedImageUrl}')`, backgroundSize: 'cover' }}>
                             </div>
                             <div className="absolute top-4 right-4">
-                                <IconButton className="bg-white/90 shadow-md flex items-center justify-center text-secondary hover:text-red-500" icon={'favorite'} />
+                                <IconButton
+                                    className={`bg-white/90 shadow-md flex items-center justify-center ${isFavorite ? "text-red-500" : "text-secondary hover:text-red-500"}`}
+                                    icon={isFavorite ? "favorite" : "favorite_border"}
+                                    label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                                    aria-pressed={isFavorite}
+                                    onClick={() => {
+                                        setIsFavorite((current) => !current);
+                                        toast.success(isFavorite ? "Removed from favorites" : "Added to favorites");
+                                    }}
+                                />
                             </div>
                         </div>
                         <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                             {productImages.map((imageUrl, index) => (
-                                <button key={`${imageUrl}-${index}`} className={`shrink-0 w-20 h-20 rounded-lg border-2 ${index === 0 ? "border-primary-background" : "border-transparent hover:border-border"} overflow-hidden bg-white`}>
+                                <button
+                                    key={`${imageUrl}-${index}`}
+                                    type="button"
+                                    aria-label={`View product image ${index + 1}`}
+                                    aria-pressed={index === selectedImage}
+                                    onClick={() => setSelectedImage(index)}
+                                    className={`shrink-0 w-20 h-20 rounded-lg border-2 ${index === selectedImage ? "border-primary-background" : "border-transparent hover:border-border"} overflow-hidden bg-white`}
+                                >
                                     <div className="w-full h-full bg-center bg-cover" data-alt={name} style={{ backgroundImage: `url('${imageUrl}')` }}></div>
                                 </button>
                             ))}
@@ -129,56 +154,68 @@ export default function ProductDetails() {
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-xs text-secondary">Sold by</p>
-                                    <p className="text-sm font-bold text-primary hover:text-primary-background cursor-pointer">{soldBy}</p>
+                                    <Link
+                                        className="text-sm font-bold text-primary hover:text-primary-background"
+                                        to={`/seller-profile/${encodeURIComponent(soldBy)}`}
+                                    >
+                                        {soldBy}
+                                    </Link>
                                 </div>
                                 <div className="text-right">
                                     <p className="text-xs text-secondary">Seller Rating</p>
                                     <p className="text-sm font-bold text-primary">98% Positive</p>
                                 </div>
                             </div>
-                            <div className="space-y-4 mb-6">
-                                <div>
-                                    <span className="text-sm font-semibold text-primary mb-2 block">Color: <span className="font-normal text-secondary">Midnight Black</span></span>
-                                    <div className="flex gap-2">
-                                        <button className="w-8 h-8 rounded-full bg-black ring-2 ring-offset-2 ring-primary-background ring-offset-white"></button>
-                                        <button className="w-8 h-8 rounded-full bg-slate-200 hover:ring-2 hover:ring-offset-2 hover:ring-border transition-all"></button>
-                                        <button className="w-8 h-8 rounded-full bg-blue-900 hover:ring-2 hover:ring-offset-2 hover:ring-blue-800 transition-all"></button>
-                                    </div>
-                                </div>
-                                {/* <div>
-                                    <span className="text-sm font-semibold text-primary mb-2 block">Configuration</span>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <button className="px-4 py-2 border-2 border-primary-background bg-primary-background/5 text-primary-background rounded-lg text-sm font-semibold">Headphones Only</button>
-                                        <button className="px-4 py-2 border border-slate-200 hover:border-secondary text-secondary rounded-lg text-sm font-medium">Bundle + Case</button>
-                                    </div>
-                                </div> */}
-                            </div>
                             <div className="flex flex-col gap-3">
                                 <div className="flex gap-4">
                                     <div className="w-24">
                                         <label className="sr-only">Quantity</label>
                                         <div className="relative flex items-center rounded-lg border border-border gap-2">
-                                            <button className="w-8 h-10 flex items-center justify-center text-secondary hover:bg-border rounded-l-lg" type="button">
+                                            <button
+                                                className="w-8 h-10 flex items-center justify-center text-secondary hover:bg-border rounded-l-lg disabled:opacity-40"
+                                                type="button"
+                                                aria-label="Decrease quantity"
+                                                disabled={quantity <= 1}
+                                                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                                            >
                                                 <span className="material-symbols-outlined text-[16px]">remove</span>
                                             </button>
-                                            <input className="w-full h-10 text-center border-none bg-transparent p-0 focus:ring-0 text-primary font-medium" readOnly="" type="text" value="1" />
-                                            <button className="w-8 h-10 flex items-center justify-center text-secondary hover:bg-border rounded-r-lg" type="button">
+                                            <input className="w-full h-10 text-center border-none bg-transparent p-0 focus:ring-0 text-primary font-medium" readOnly type="text" value={quantity} aria-label="Quantity" />
+                                            <button
+                                                className="w-8 h-10 flex items-center justify-center text-secondary hover:bg-border rounded-r-lg"
+                                                type="button"
+                                                aria-label="Increase quantity"
+                                                onClick={() => setQuantity((current) => current + 1)}
+                                            >
                                                 <span className="material-symbols-outlined text-[16px]">add</span>
                                             </button>
                                         </div>
                                     </div>
-                                    <PrimaryButton className={"w-full"}>
+                                    <PrimaryButton
+                                        className={"w-full"}
+                                        onClick={() => {
+                                            addItem({ id: product.id, name, price, image: productImages[0], soldBy }, quantity);
+                                            toast.success(`${name} added to cart`);
+                                        }}
+                                    >
                                         <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
                                         Add to Cart
                                     </PrimaryButton>
                                 </div>
-                                <PrimaryButton className={"w-full bg-primary hover:bg-slate-800 text-white font-bold h-10 rounded-lg transition-colors"} label={"Buy Now"} />
+                                <PrimaryButton
+                                    className={"w-full bg-primary hover:bg-slate-800 text-white font-bold h-10 rounded-lg transition-colors"}
+                                    label={"Buy Now"}
+                                    onClick={() => {
+                                        addItem({ id: product.id, name, price, image: productImages[0], soldBy }, quantity);
+                                        navigate("/cart");
+                                    }}
+                                />
                             </div>
                         </div>
                         <div className="text-sm text-secondary space-y-2 pl-1">
                             {highlights.map((item, index) => (
                                 <div key={`${item}-${index}`} className="flex gap-3">
-                                    <span className="material-symbols-outlined text-primary-background-background text-[20px]">bolt</span>
+                                    <span className="material-symbols-outlined text-primary-background text-[20px]">bolt</span>
                                     <span>{item}</span>
                                 </div>
                             ))}
@@ -187,15 +224,15 @@ export default function ProductDetails() {
                 </div>
                 <div className="mb-16">
                     <div className="border-b border-slate-200 mb-8">
-                        <nav className="flex gap-8 -mb-px">
-                            <button className="border-b-2 border-primary-background text-primary-background font-bold py-4 px-1 text-sm">Description</button>
-                            <button className="border-b-2 border-transparent hover:border-border text-secondary hover:text-secondary font-medium py-4 px-1 text-sm transition-colors">Specifications</button>
-                            <button className="border-b-2 border-transparent hover:border-border text-secondary hover:text-secondary font-medium py-4 px-1 text-sm transition-colors">Shipping &amp; Returns</button>
+                        <nav aria-label="Product information" className="flex gap-8 -mb-px">
+                            <a href="#description" className="border-b-2 border-primary-background text-primary-background font-bold py-4 px-1 text-sm">Description</a>
+                            <a href="#specifications" className="border-b-2 border-transparent hover:border-border text-secondary hover:text-primary font-medium py-4 px-1 text-sm transition-colors">Specifications</a>
+                            <a href="#shipping" className="border-b-2 border-transparent hover:border-border text-secondary hover:text-primary font-medium py-4 px-1 text-sm transition-colors">Shipping &amp; Returns</a>
                         </nav>
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 text-secondary leading-relaxed">
-                        <div className="lg:col-span-2">
-                            <h3 className="text-xl font-bold text-primary mb-4">Experience the Next Level of Silence</h3>
+                        <div id="description" className="scroll-mt-24 lg:col-span-2">
+                            <h3 className="text-xl font-bold text-primary mb-4">About this product</h3>
                             <p className="mb-6">
                                 {description}
                             </p>
@@ -210,7 +247,7 @@ export default function ProductDetails() {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-slate-50 p-6 rounded-xl h-fit">
+                        <div id="specifications" className="scroll-mt-24 bg-slate-50 p-6 rounded-xl h-fit">
                             <h4 className="font-bold text-primary mb-4 border-b border-slate-200 pb-2">Technical Specs</h4>
                             <ul className="space-y-3 text-sm">
                                 {specsEntries.length ? (
@@ -227,6 +264,15 @@ export default function ProductDetails() {
                         </div>
                     </div>
                 </div>
+                <section id="shipping" className="scroll-mt-24 mb-16 rounded-xl border border-border bg-white p-6">
+                    <h2 className="text-xl font-bold text-primary">Shipping &amp; Returns</h2>
+                    <p className="mt-3 text-secondary">
+                        Shipping and return details depend on the seller. Contact the seller before ordering if you need delivery estimates or return instructions.
+                    </p>
+                    <Link className="mt-4 inline-block font-semibold text-primary-background hover:underline" to={`/seller-profile/${encodeURIComponent(soldBy)}`}>
+                        View {soldBy}'s shop
+                    </Link>
+                </section>
                 <div className="scroll-mt-24 mb-16" id="reviews">
                     <h2 className="text-2xl font-bold text-primary mb-8">Customer Reviews</h2>
                     <div className="flex flex-col lg:flex-row gap-12">
@@ -254,56 +300,22 @@ export default function ProductDetails() {
                                         </div>
                                     ))}
                                 </div>
-                                {/* <button className="w-full mt-6 py-2.5 border border-border rounded-lg text-sm font-bold text-secondary hover:bg-slate-50 transition-colors">Write a Review</button> */}
-                                <Button className="w-full mt-6 border border-border" variant="transparent">Write a Review</Button>
+                                <Button
+                                    className="w-full mt-6 border border-border"
+                                    variant="transparent"
+                                    onClick={() => toast.error("Review submission is not available in this preview.")}
+                                >
+                                    Write a Review
+                                </Button>
                             </div>
                         </div>
-                        <div className="flex-1 space-y-6">
-                            <div className="border-b border-border pb-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">JD</div>
-                                        <div>
-                                            <p className="text-sm font-bold text-primary">John Doe</p>
-                                            <p className="text-xs text-secondary">Verified Purchase • 2 days ago</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex text-amber-400 text-sm">
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                    </div>
-                                </div>
-                                <h4 className="font-bold text-primary text-sm mb-1">Absolutely incredible noise cancelling</h4>
-                                <p className="text-secondary text-sm leading-relaxed">
-                                    I upgraded from the XM3s and the difference is noticeable. The comfort is top tier, I can wear these for 8 hours straight while working without any ear fatigue. The call quality is also significantly improved.
-                                </p>
-                            </div>
-                            <div className="border-b border-border pb-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold">SM</div>
-                                        <div>
-                                            <p className="text-sm font-bold text-primary">Sarah Miller</p>
-                                            <p className="text-xs text-secondary">Verified Purchase • 1 week ago</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex text-amber-400 text-sm">
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] fill-current">star</span>
-                                        <span className="material-symbols-outlined text-[18px] text-border">star</span>
-                                    </div>
-                                </div>
-                                <h4 className="font-bold text-primary text-sm mb-1">Great sound, but the case is big</h4>
-                                <p className="text-secondary text-sm leading-relaxed">
-                                    The sound profile is excellent out of the box. My only gripe is that they don't fold up as compact as the previous models, so the case takes up quite a bit of space in my bag.
-                                </p>
-                            </div>
-                            <button className="text-primary-background font-medium text-sm hover:underline">Show all {reviewCount.toLocaleString()} reviews</button>
+                        <div className="flex-1 rounded-xl border border-border bg-white p-6">
+                            <p className="text-secondary">
+                                Detailed customer reviews are not available in this preview. The rating summary above reflects the product data currently provided.
+                            </p>
+                            <Link className="mt-4 inline-block text-sm font-semibold text-primary-background hover:underline" to="/contact-us">
+                                Ask about this product
+                            </Link>
                         </div>
                     </div>
                 </div>

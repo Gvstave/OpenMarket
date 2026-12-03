@@ -1,8 +1,11 @@
 import { useNavigate } from "react-router-dom"
 import IconButton from "./icon-button"
+import { useState } from "react"
+import toast from "react-hot-toast"
 
-const ProductTileCard = ({ id, price, reviews, rating, name, image, badge, category }) => {
+const ProductTileCard = ({ id, price, reviews, rating, name, image, badge }) => {
     const navigate = useNavigate()
+    const [isFavorite, setIsFavorite] = useState(false)
     const productId = name ?? id ?? "product"
     const productLink = `/product/${encodeURIComponent(productId)}`
     const displayRating = rating ?? reviews
@@ -17,11 +20,28 @@ const ProductTileCard = ({ id, price, reviews, rating, name, image, badge, categ
             className="group cursor-pointer bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
             tabIndex={0}
             onClick={handleNavigate}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleNavigate();
+                }
+            }}
+            role="link"
             aria-label={`View details for ${name}`}
         >
             <div className="aspect-square bg-slate-50 relative overflow-hidden">
                 <img className="w-full h-full bg-center bg-cover group-hover:scale-105 transition-transform duration-500" alt={name} src={image} />
-                <IconButton onClick={null} icon={"favorite"} className={"text-[18px] absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-secondary hover:text-red-500"} />
+                <IconButton
+                    onClick={(event) => {
+                        event.stopPropagation()
+                        setIsFavorite((current) => !current)
+                        toast.success(isFavorite ? "Removed from favorites" : "Added to favorites")
+                    }}
+                    icon={isFavorite ? "favorite" : "favorite_border"}
+                    label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                    aria-pressed={isFavorite}
+                    className={`text-[18px] absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center ${isFavorite ? "text-red-500" : "text-secondary hover:text-red-500"}`}
+                />
             </div>
             <div className="p-4">
                 <h3 className="font-bold text-primary truncate">{name}</h3>

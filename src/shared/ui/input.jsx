@@ -1,6 +1,15 @@
 import { useState } from "react";
 
-const Input = ({ label, placeholder, type = "text", isVisible = false }) => {
+const Input = ({
+    label,
+    placeholder,
+    type = "text",
+    isVisible = false,
+    name,
+    required = true,
+    disabled = false,
+    autoComplete
+}) => {
     const [hidePassword, setHidePassword] = useState(true);
     return (
         <label className="flex flex-col gap-1.5">
@@ -11,8 +20,11 @@ const Input = ({ label, placeholder, type = "text", isVisible = false }) => {
                 <input
                     className="form-input w-full rounded-lg border border-[#cfdbe7] text-primary focus:ring-2 focus:ring-primary h-12 pl-4 pr-12 placeholder:text-secondary text-base transition-all"
                     placeholder={placeholder}
+                    name={name}
+                    required={required}
+                    disabled={disabled}
+                    autoComplete={autoComplete}
                     type={isVisible && hidePassword ? "password" : type}
-                    required
                 />
                 {isVisible && (
                     <button

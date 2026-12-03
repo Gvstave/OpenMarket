@@ -60,7 +60,7 @@ This approach allows me to combine theory with practical, production-style devel
 ## 📋 Prerequisites
 
 Before you begin, ensure you have the following installed:
-- Node.js (v16 or higher)
+- Node.js (v20.19+ or v22.12+)
 - npm, pnpm, or yarn package manager
 
 ## 🚀 Getting Started
@@ -89,6 +89,16 @@ Using yarn:
 ```bash
 yarn install
 ```
+
+### Authentication and order requests
+
+1. Copy `.env.example` to `.env`.
+2. Create or select a Clerk application and set its **Publishable Key** as `VITE_CLERK_PUBLISHABLE_KEY`.
+3. Restart the Vite development server after changing `.env`.
+
+The sign-in and sign-up pages use Clerk. Buyer/seller selection is saved as user-provided metadata and must not be used by itself for authorization decisions.
+
+Order requests are sent to the WhatsApp contact listed on the Contact page. Buyers and sellers arrange mobile-money payment in that conversation; this app does not collect or verify payments. Confirm the WhatsApp number and currency/prices before launch.
 
 ### Development
 

@@ -1,8 +1,8 @@
 import Logo from "./logo";
 import Search from "./search";
-import IconButton from "./icon-button";
-import { NavLink, useNavigate } from "react-router-dom";
-import Ping from "./ping-ui";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { UserButton, useAuth } from "@clerk/react";
+import { useCart } from "../use-cart";
 
 const NAVIGATION_LINKS = [
     {
@@ -19,12 +19,32 @@ const NAVIGATION_LINKS = [
     },
     {
         name: 'Help',
-        path: '/help'
+        path: '/help-center'
     }
 ]
 
+function ClerkAccountAction() {
+    const { isLoaded, isSignedIn } = useAuth();
+
+    if (!isLoaded) {
+        return <span className="size-8" aria-label="Loading account" role="status" />;
+    }
+
+    if (isSignedIn) {
+        return <UserButton />;
+    }
+
+    return (
+        <Link to="/login" aria-label="Log in" className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-slate-200">
+            <span className="material-symbols-outlined text-slate-600">person</span>
+        </Link>
+    );
+}
+
 const Header = ({ searchQuery = "", setSearchQuery, onSearch }) => {
     const navigate = useNavigate();
+    const { items } = useCart();
+    const cartCount = items.reduce((count, item) => count + item.quantity, 0);
 
     const routeForQuery = (rawQuery) => {
         const trimmedQuery = rawQuery.trim();
@@ -66,6 +86,7 @@ const Header = ({ searchQuery = "", setSearchQuery, onSearch }) => {
                             <NavLink
                                 key={linkItem.path}
                                 to={linkItem.path}
+                                end={linkItem.path === "/"}
                                 className={({ isActive }) =>
                                     `transition-colors ${isActive
                                         ? "text-primary-background"
@@ -81,17 +102,42 @@ const Header = ({ searchQuery = "", setSearchQuery, onSearch }) => {
                         |
                     </div>
                     <div className="flex items-center gap-2">
-                        <IconButton icon="notifications"/>
-                        <IconButton icon="shopping_cart" className={"relative"}>
-                            <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
-                                <Ping color={"bg-orange-accent"}  />
-                            </span>
-                        </IconButton>
-                        {/* <PrimaryButton label={"Sign In"} className={"ml-2 hidden sm:flex h-10"}  /> */}
-                        <div className="h-8 w-8 rounded-full bg-slate-200 bg-cover bg-center" data-alt="User avatar placeholder" style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuAsUwtLhSRk8rhqMz4BmWOBGvDug3_fJGxtB6O9GUm8eeezwr3o70XJ2pcqgUKX9y0drT8oDiGczmIGwjrjra4mC1HzhjwoVksHLeXi_iVhwISycXPplluG7Qbft4Gw76JSw43DR-iuawcScSbV_GFxHtzBm0NPqLp_GjtMLtDjUaBAkKec5-asH0ACLF-7prVtJyqh-ScarpsSqLwJzR2onJ0guv9-YFDrzMA259eHwVor1_KxHDV6A8zZ6iZ3eHb1B2y5P1ZSBRA')" }}></div>
+                        <Link
+                            to="/cart"
+                            aria-label={`Shopping cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+                            className="relative flex h-10 w-10 items-center justify-center rounded-lg text-primary transition-colors hover:bg-slate-100"
+                        >
+                            <span className="material-symbols-outlined">shopping_cart</span>
+                            {cartCount > 0 && (
+                                <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-orange-accent px-1 text-[10px] font-bold text-white">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </Link>
+                        {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.trim()
+                            ? <ClerkAccountAction />
+                            : (
+                                <Link to="/login" aria-label="Log in" className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-slate-200">
+                                    <span className="material-symbols-outlined text-slate-600">person</span>
+                                </Link>
+                            )}
                     </div>
                 </div>
             </div>
+            <nav aria-label="Main navigation" className="flex items-center justify-center gap-6 border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
+                {NAVIGATION_LINKS.map((linkItem) => (
+                    <NavLink
+                        key={linkItem.path}
+                        to={linkItem.path}
+                        end={linkItem.path === "/"}
+                        className={({ isActive }) =>
+                            `transition-colors ${isActive ? "font-semibold text-primary-background" : "text-primary hover:text-primary-background"}`
+                        }
+                    >
+                        {linkItem.name}
+                    </NavLink>
+                ))}
+            </nav>
         </header>
     )
 }

@@ -18,15 +18,15 @@ export default function SellerSignUp() {
             </h2>
             <form className="space-y-6" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Input label="Shop Name" placeholder="e.g. Modern Collectibles" />
-                    <Input label="Business Tax ID (TPIN)" placeholder="XX-XXXXXXX" disabled/>
+                    <Input label="Shop Name" name="shopName" placeholder="e.g. Modern Collectibles" />
+                    <Input label="Business Tax ID (TPIN)" name="taxId" placeholder="XX-XXXXXXX" required={false} />
                 </div>
-                <Input label="Business Email" placeholder="hello@yourshop.com" type="email" />
-                <Input label="password" placeholder="Minimum 8 characters" isVisible />
+                <Input label="Business Email" name="email" autoComplete="email" placeholder="hello@yourshop.com" type="email" />
+                <Input label="Password" name="password" autoComplete="new-password" placeholder="Minimum 8 characters" isVisible />
                 <div className="flex items-center gap-3 py-2">
-                    <input className="w-5 h-5 text-primary border-border rounded focus:ring-primary cursor-pointer" id="terms" type="checkbox" />
-                    <label className="text-secondary text-sm leading-relaxed" htmlFor="terms">
-                        I agree to the <a className="text-primary-background font-semibold hover:underline" href="#">Terms of Service</a> and <a className="text-primary-background font-semibold hover:underline" href="#">Privacy Policy</a> including MarketOpen's seller guidelines.
+                    <input className="w-5 h-5 text-primary border-border rounded focus:ring-primary cursor-pointer" id="seller-terms" type="checkbox" required />
+                    <label className="text-secondary text-sm leading-relaxed" htmlFor="seller-terms">
+                        I agree to the <a className="text-primary-background font-semibold hover:underline" href="/terms-of-service">Terms of Service</a> and <a className="text-primary-background font-semibold hover:underline" href="/privacy-policy">Privacy Policy</a> including OpenMarket's seller guidelines.
                     </label>
                 </div>
                 <div className="pt-4">

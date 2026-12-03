@@ -4,8 +4,11 @@ import AccordionItem from "../features/help/accordion-item";
 import ContactForm from "../features/contact/contact-form";
 import { contactInfo } from "../utils/contact_info";
 import { FAQITEMS } from "../utils/faq_items";
+import { useNavigate } from "react-router-dom";
+import { createWhatsAppUrl } from "../utils/contact_info";
 
 export default function ContactUs() {
+    const navigate = useNavigate();
     return (
         <div className="relative flex min-h-screen w-full flex-col">
             <main className="flex-1 flex justify-center py-5 lg:py-10 px-4 lg:px-20">
@@ -22,11 +25,11 @@ export default function ContactUs() {
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-3">
-                                <Button variant="primary">
+                                <Button variant="primary" onClick={() => window.location.assign(createWhatsAppUrl("Hello OpenMarket, I need help with an order or account."))}>
                                     <span className="material-symbols-outlined text-[20px]">chat</span>
                                     <span>Start a Chat</span>
                                 </Button>
-                                <Button variant="secondary">
+                                <Button variant="secondary" onClick={() => navigate("/help-center")}>
                                     <span>Visit Help Center</span>
                                 </Button>
                             </div>
@@ -48,9 +51,9 @@ export default function ContactUs() {
                                                     <p className="text-xs text-secondary mt-1">{info.note}</p>
                                                 </>
                                             )}
-                                            {info.type === "phone" && (
+                                            {info.type === "whatsapp" && (
                                                 <>
-                                                    <a className="text-base font-semibold text-primary hover:text-primary" href={info.href}>{info.label}</a>
+                                                    <a className="text-base font-semibold text-primary hover:text-primary" href={info.href} target="_blank" rel="noopener noreferrer">{info.label}</a>
                                                     <p className="text-xs text-secondary mt-1">{info.note}</p>
                                                 </>
                                             )}
@@ -86,7 +89,11 @@ export default function ContactUs() {
                 </div>
             </main>
             <div className="fixed bottom-6 right-6 z-40">
-                <Button className="flex items-center justify-center size-14 rounded-full bg-primary text-white shadow-xl hover:scale-105 transition-transform hover:shadow-2xl active:scale-95 group">
+                <Button
+                    aria-label="Contact support"
+                    onClick={() => window.location.assign(createWhatsAppUrl("Hello OpenMarket, I need support."))}
+                    className="flex items-center justify-center size-14 rounded-full bg-primary text-white shadow-xl hover:scale-105 transition-transform hover:shadow-2xl active:scale-95 group"
+                >
                     <span className="material-symbols-outlined text-3xl group-hover:animate-pulse">chat_bubble</span>
                 </Button>
             </div>

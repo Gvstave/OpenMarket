@@ -7,7 +7,7 @@ export default function Button({
     onClick, children, disabled = false
 }) {
     const base =
-        "flex min-w-50 items-center justify-center overflow-hidden rounded-lg h-14 px-10 text-base font-bold leading-normal tracking-[0.015em] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+        "inline-flex min-w-0 items-center justify-center overflow-hidden rounded-lg h-14 px-10 text-base font-bold leading-normal tracking-[0.015em] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
         primary:
